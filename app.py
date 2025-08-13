@@ -7,7 +7,7 @@ import os
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'your-secret-key-here')
 
-# Initialize in-memory storage (you can replace with a database)
+# Initialize in-memory storage (can replace with a database)
 todo_lists = {}
 task_counter = 1
 
