@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Create New List</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('create_list') }}">
+                    <div class="mb-3">
+                        <input type="text" class="form-control" name="list_name" 
+                               placeholder="Enter list name" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create List</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="row">
+            {% for list_name, todo_list in todo_lists.items() %}
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6>{{ list_name }}</h6>
+                        <a href="{{ url_for('delete_list', list_name=list_name) }}" 
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Delete this list?')">×</a>
+                    </div>
+                    <div class="card-body">
+                        <!-- Add Task Form -->
+                        <form method="POST" action="{{ url_for('add_task', list_name=list_name) }}" class="mb-3">
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control form-control-sm" 
+                                       name="task_description" placeholder="New task" required>
+                                <select name="priority" class="form-select form-select-sm">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <input type="date" class="form-control form-control-sm" name="due_date">
+                                <button type="submit" class="btn btn-sm btn-success">Add</button>
+                            </div>
+                        </form>
+                        
+                        <!-- Tasks List -->
+                        <div class="task-list">
+                            {% for task in todo_list.tasks %}
+                            <div class="task-item mb-2 p-2 border rounded 
+                                        {% if task.completed %}bg-light text-muted{% endif %}
+                                        {% if task.priority == 'high' %}border-danger{% elif task.priority == 'medium' %}border-warning{% else %}border-info{% endif %}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="flex-grow-1">
+                                        <span class="{% if task.completed %}text-decoration-line-through{% endif %}">
+                                            {{ task.description }}
+                                        </span>
+                                        {% if task.due_date %}
+                                        <small class="text-muted d-block">Due: {{ task.due_date }}</small>
+                                        {% endif %}
+                                        <small class="badge bg-{% if task.priority == 'high' %}danger{% elif task.priority == 'medium' %}warning{% else %}info{% endif %}">
+                                            {{ task.priority.title() }}
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <a href="{{ url_for('toggle_task', list_name=list_name, task_id=task.id) }}" 
+                                           class="btn btn-sm {% if task.completed %}btn-warning{% else %}btn-success{% endif %}">
+                                            {% if task.completed %}↶{% else %}✓{% endif %}
+                                        </a>
+                                        <a href="{{ url_for('delete_task', list_name=list_name, task_id=task.id) }}" 
+                                           class="btn btn-sm btn-outline-danger">×</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <small class="text-muted">
+                            {{ todo_list.get_pending_tasks()|length }} pending, 
+                            {{ todo_list.get_completed_tasks()|length }} completed
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
